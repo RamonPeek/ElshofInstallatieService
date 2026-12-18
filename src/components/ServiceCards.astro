@@ -1,0 +1,53 @@
+---
+import { withBase } from '../utils/urls';
+import { Image } from 'astro:assets';
+import { serviceImages } from '../config/service-images';
+import { getCollection } from 'astro:content';
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="services-grid">
+  {services.map((s) => (
+    <a class="service-card" href={withBase(`/diensten/${s.id}/`)}>
+      <figure class="service-photo">
+        <Image
+          src={serviceImages[s.id as keyof typeof serviceImages].image}
+          alt={serviceImages[s.id as keyof typeof serviceImages].alt}
+          widths={[350, 700]}
+          sizes="(max-width:650px) 100vw, 33vw"
+        />
+        {serviceImages[s.id as keyof typeof serviceImages].illustrative && (
+          <figcaption>Illustratief beeld</figcaption>
+        )}
+      </figure>
+      <svg
+        class="service-icon"
+        viewBox="0 0 48 48"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+      >
+        {s.id === 'airconditioning' ? (
+          <>
+            <rect x="5" y="8" width="38" height="17" rx="2" />
+            <path d="M10 19h28M16 30v9m8-9v13m8-13v9" />
+          </>
+        ) : s.id === 'warmtepompen' ? (
+          <>
+            <rect x="6" y="7" width="36" height="34" rx="2" />
+            <circle cx="24" cy="24" r="11" />
+            <path d="M24 13v22m-11-11h22M16 16l16 16m0-16L16 32" />
+          </>
+        ) : (
+          <>
+            <path d="m28 8 1 8 7 4 7-3a15 15 0 0 1-19 18L13 45l-8-8 12-11A15 15 0 0 1 28 8Z" />
+          </>
+        )}
+      </svg>
+      <h3>{s.data.title}</h3>
+      <p>{s.data.intro}</p>
+      <span class="text-link">Ontdek de mogelijkheden</span>
+    </a>
+  ))}
+</div>

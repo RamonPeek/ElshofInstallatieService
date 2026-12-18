@@ -1,0 +1,197 @@
+---
+import { withBase } from '../utils/urls';
+import { Picture, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceCards from '../components/ServiceCards.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import FAQ from '../components/FAQ.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { publishedProjects } from '../utils/projects';
+import hero from '../assets/images/hero.jpg';
+import installation from '../assets/images/installation.jpg';
+const projects = (await publishedProjects()).filter((p) => p.data.featured).slice(0, 3);
+const faqs = [
+  {
+    q: 'Welke oplossing past bij mijn woning?',
+    a: 'Dat hangt af van uw woning, de isolatie, de bestaande installatie en uw wensen. Beschrijf uw situatie in een contactaanvraag, dan kunnen we de mogelijkheden bespreken.',
+  },
+  {
+    q: 'Kan ik met een airco ook verwarmen?',
+    a: 'Veel moderne airconditioners kunnen zowel koelen als verwarmen. De geschiktheid hangt af van de ruimte, de capaciteit en het gekozen systeem.',
+  },
+  {
+    q: 'Kan ik ook terecht voor onderhoud?',
+    a: 'Ja, Elshof Installatie Service verzorgt service en onderhoud aan verwarmings- en koelinstallaties. Geef bij uw aanvraag het merk en type van uw toestel door.',
+  },
+  {
+    q: 'Hoe vraag ik een offerte aan?',
+    a: 'Bel ons of stuur een e-mail met uw wensen en plaatsnaam. Via de contactpagina kunt u ook uw aanvraag voorbereiden.',
+  },
+];
+---
+
+<BaseLayout
+  title="Warmtepompen, airconditioning en onderhoud in Valkenswaard"
+  description="Comfortabel wonen met Elshof Installatie Service. Installatie en onderhoud van warmtepompen, airconditioning en verwarming vanuit Valkenswaard."
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">ELSHOF INSTALLATIE SERVICE · VALKENSWAARD</p>
+        <h1>
+          Comfortabel wonen.
+          <br />
+          <em>Het hele jaar door.</em>
+        </h1>
+        <p class="lead">
+          Van een warme woning in de winter tot verkoeling op zomerse dagen. Wij verzorgen de
+          installatie en het onderhoud van uw verwarming, warmtepomp en airconditioning.
+        </p>
+        <div class="hero-actions">
+          <a class="button" href={withBase('/contact/')}>
+            Offerte aanvragen
+          </a>
+          <a class="button secondary" href={withBase('/diensten/')}>
+            Ontdek onze diensten
+          </a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <Picture
+          src={hero}
+          formats={['avif', 'webp']}
+          alt="Verwarmingsinstallatie met zorgvuldig aangelegde koperen leidingen en expansievat"
+          widths={[400, 700, 1050]}
+          sizes="(max-width:650px) 100vw, 50vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class="image-note">
+          <div>
+            <strong>Techniek voor een prettig thuis</strong>Verwarming · Koeling · Onderhoud
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="trust-strip">
+    <div class="container">
+      <span>Persoonlijk contact</span>
+      <span>Installatie én onderhoud</span>
+      <span>Gevestigd in Valkenswaard</span>
+    </div>
+  </div>
+  <section class="section container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ONZE DIENSTEN</p>
+        <h2>
+          Een goed binnenklimaat
+          <br />
+          begint bij de juiste installatie.
+        </h2>
+      </div>
+      <p>
+        Een nieuwe installatie of aandacht voor uw bestaande systeem? Bekijk wat we voor u kunnen
+        doen.
+      </p>
+    </div>
+    <ServiceCards />
+  </section>
+  <section class="section pale">
+    <div class="container split">
+      <Image
+        src={installation}
+        alt="Monteur van Elshof aan het werk aan een verwarmingsinstallatie"
+        widths={[400, 700, 1000]}
+        sizes="(max-width:650px) 100vw, 50vw"
+      />
+      <div>
+        <p class="eyebrow">AANGENAAM, ELSHOF</p>
+        <h2>
+          Goed geregeld.
+          <br />
+          Van advies tot onderhoud.
+        </h2>
+        <p>
+          Uw woning en uw wensen zijn het vertrekpunt. Vanuit Valkenswaard houden we ons bezig met
+          de techniek achter een aangenaam binnenklimaat.
+        </p>
+        <p>
+          We kijken naar verwarming en koeling als één geheel. Zo kunt u bij hetzelfde bedrijf
+          terecht voor een nieuwe installatie én het onderhoud ervan.
+        </p>
+        <ul class="check-list">
+          <li>Advies over uw verwarmings- en koelvraag</li>
+          <li>Warmtepompen en airconditioning, waaronder Mitsubishi</li>
+          <li>Service en onderhoud van uw installatie</li>
+        </ul>
+        <a class="text-link" href={withBase('/over-ons/')}>
+          Maak kennis met Elshof
+        </a>
+      </div>
+    </div>
+  </section>
+  {projects.length > 0 ? (
+    <section class="section container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ONS WERK</p>
+          <h2>Bekijk het resultaat.</h2>
+        </div>
+        <a class="text-link" href={withBase('/projecten/')}>
+          Bekijk alle projecten
+        </a>
+      </div>
+      <ProjectGrid projects={projects} />
+    </section>
+  ) : (
+    <section class="section container photo-section">
+      <div>
+        <p class="eyebrow">OOG VOOR DE INSTALLATIE</p>
+        <h2>
+          De techniek zit
+          <br />
+          in de details.
+        </h2>
+        <p>
+          Een installatie bestaat uit meer dan een toestel. Ook leidingwerk, aansluitingen en
+          bereikbaarheid voor onderhoud verdienen aandacht.
+        </p>
+        <a class="text-link" href={withBase('/projecten/')}>
+          Een blik op ons werk
+        </a>
+      </div>
+      <div>
+        <Image
+          src={hero}
+          alt="Detail van leidingwerk onder een verwarmingsketel"
+          widths={[400, 700, 1050]}
+          sizes="(max-width:650px) 100vw, 55vw"
+        />
+        <p class="caption">Beeld van de bestaande Elshof-website.</p>
+      </div>
+    </section>
+  )}
+  <section class="section pale">
+    <div class="container faq-layout">
+      <div>
+        <p class="eyebrow">VEELGESTELDE VRAGEN</p>
+        <h2>
+          Een goede keuze
+          <br />
+          begint met duidelijkheid.
+        </h2>
+        <p>
+          Staat uw vraag er niet tussen?
+          <br />
+          <a class="text-link" href={withBase('/contact/')}>
+            Neem gerust contact op
+          </a>
+        </p>
+      </div>
+      <FAQ items={faqs} />
+    </div>
+  </section>
+  <ContactCTA />
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import { getEntry, render } from 'astro:content';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import type { CollectionEntry } from 'astro:content';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+export async function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { slug: 'galerij' } }] : [];
+}
+const project = (await getEntry('projects', 'voorbeeld'))!;
+const { Content } = await render(project);
+const fixtures = (
+  ['warmtepompen', 'airconditioning', 'service-onderhoud', 'airconditioning'] as const
+).map((category, i) => ({
+  ...project,
+  id: `filtervoorbeeld-${i}`,
+  data: {
+    ...project.data,
+    category,
+    title: `Filtervoorbeeld ${i + 1}`,
+    description: 'Uitsluitend lokale testdata, geen uitgevoerde projectcase.',
+  },
+})) as CollectionEntry<'projects'>[];
+---
+
+<ProjectLayout project={project} preview>
+  <Content />
+  <h2>Lokale filtercontrole</h2>
+  <p>Vier fictieve filtervoorbeelden, uitsluitend voor interactietests.</p>
+  <ProjectGrid projects={fixtures} filter preview />
+</ProjectLayout>

@@ -1,0 +1,80 @@
+---
+import { withBase } from '../utils/urls';
+import { projectCategories } from '../config/project-categories';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  filter?: boolean;
+  preview?: boolean;
+}
+const { projects, filter = false, preview = false } = Astro.props;
+---
+
+<div class="project-collection">
+  {filter && projects.length >= 4 && (
+    <div class="filters" role="group" aria-label="Filter projecten">
+      {[
+        ['all', 'Alle projecten'],
+        ...Object.entries(projectCategories).map(([key, value]) => [key, value.label]),
+      ]
+        .filter(([key]) => key === 'all' || projects.some((p) => p.data.category === key))
+        .map(([key, label]) => (
+          <button data-filter={key} aria-pressed={key === 'all'}>
+            {label}
+          </button>
+        ))}
+    </div>
+  )}
+  <div class="project-grid">
+    {projects.map((p) => (
+      <article data-category={p.data.category}>
+        <a href={withBase(preview ? '/preview/galerij/' : `/projecten/${p.id}/`)}>
+          <Image
+            src={p.data.cover}
+            alt={p.data.coverAlt}
+            widths={[400, 800, 1200]}
+            sizes="(max-width: 700px) 100vw, 50vw"
+          />
+          <p class="eyebrow">
+            {projectCategories[p.data.category].label}
+            {p.data.location && ` · ${p.data.location}`}
+          </p>
+          {(p.data.completionDate ?? p.data.publishedDate) && (
+            <p class="project-card-date">
+              <time
+                datetime={(p.data.completionDate ?? p.data.publishedDate)!
+                  .toISOString()
+                  .slice(0, 10)}
+              >
+                {p.data.completionDate ? 'Opgeleverd' : 'Gedeeld'} op{' '}
+                {(p.data.completionDate ?? p.data.publishedDate)!.toLocaleDateString('nl-NL', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </time>
+            </p>
+          )}
+          <h3>{p.data.title}</h3>
+          <p>{p.data.description}</p>
+        </a>
+      </article>
+    ))}
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.project-collection').forEach((collection) => {
+    collection.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        collection
+          .querySelectorAll('[data-filter]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        collection.querySelectorAll<HTMLElement>('[data-category]').forEach((card) => {
+          card.hidden =
+            button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter;
+        });
+      });
+    });
+  });
+</script>

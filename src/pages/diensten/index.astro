@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceCards from '../../components/ServiceCards.astro';
+import ContactCTA from '../../components/ContactCTA.astro';
+---
+
+<BaseLayout
+  title="Diensten: verwarming, koeling en onderhoud"
+  description="Bekijk de diensten van Elshof Installatie Service: warmtepompen, airconditioning en service en onderhoud vanuit Valkenswaard."
+  breadcrumbs={[{ name: 'Diensten', url: '/diensten/' }]}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">VERWARMING & KOELING</p>
+      <h1>
+        Comfort dat bij
+        <br />
+        uw woning past.
+      </h1>
+      <p class="lead">
+        Van een nieuwe warmtepomp tot onderhoud aan uw airconditioning. Bekijk onze diensten en
+        bespreek welke oplossing past bij uw situatie.
+      </p>
+    </section>
+    <section style="padding-bottom:80px" aria-label="Onze diensten">
+      <ServiceCards />
+    </section>
+  </div>
+  <ContactCTA />
+</BaseLayout>

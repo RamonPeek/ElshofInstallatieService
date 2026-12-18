@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "code": 200,
+      "body": {
+        "ok": true
+      },
+      "expected": "ontvangen",
+      "passed": true
+    },
+    {
+      "code": 503,
+      "body": {
+        "ok": false
+      },
+      "expected": "niet gelukt",
+      "passed": true
+    },
+    {
+      "code": 200,
+      "body": {
+        "ok": false
+      },
+      "expected": "niet gelukt",
+      "passed": true
+    },
+    {
+      "requiredFields": true
+    },
+    {
+      "noJavaScriptNavigation": true
+    }
+  ],
+  "externalRequests": "Mocked only. No email delivered."
+}

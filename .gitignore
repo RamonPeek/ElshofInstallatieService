@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+# Aangeleverd bronarchief; projectinhoud is apart opgenomen.
+/Elshof-projecten.zip
+# Lokale visuele auditresultaten; broncode en documentatie blijven in Git.
+/docs/screenshots/
+/docs/lighthouse-mobile.json

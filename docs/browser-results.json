@@ -1,0 +1,208 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 320,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 320,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 320,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 375,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 375,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 375,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 375,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 390,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 390,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 390,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 768,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 768,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 768,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1024,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1024,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1024,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1024,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1920,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1920,
+      "route": "/diensten/warmtepompen/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1920,
+      "route": "/projecten/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    },
+    {
+      "width": 1920,
+      "route": "/contact/",
+      "status": 200,
+      "overflow": false,
+      "broken": []
+    }
+  ],
+  "errors": [],
+  "interactions": [
+    "project filters and reset",
+    "mobile navigation",
+    "service selection",
+    "invalid service rejection",
+    "gallery open, next, escape, focus restore"
+  ]
+}

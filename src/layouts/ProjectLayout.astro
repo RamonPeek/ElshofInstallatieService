@@ -1,0 +1,110 @@
+---
+import { withBase } from '../utils/urls';
+import { site } from '../config/site';
+import { projectCategories } from '../config/project-categories';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import { publishedProjects } from '../utils/projects';
+interface Props {
+  project: CollectionEntry<'projects'>;
+  preview?: boolean;
+}
+const { project, preview = false } = Astro.props;
+const d = project.data;
+const related = (await publishedProjects())
+  .filter((p) => p.id !== project.id && p.data.category === d.category)
+  .slice(0, 2);
+---
+
+<BaseLayout
+  title={d.seoTitle ?? d.title}
+  description={d.seoDescription ?? d.description}
+  noindex={preview}
+  breadcrumbs={[
+    { name: 'Projecten', url: '/projecten/' },
+    { name: d.title, url: Astro.url.pathname },
+  ]}
+  schema={{
+    '@type': 'ImageObject',
+    contentUrl: new URL(d.cover.src, site.url).href,
+    description: d.coverAlt,
+  }}
+>
+  {preview && (
+    <div class="preview-banner container">
+      <strong>Lokale redactiepreview — geen echte projectcase.</strong> Dit concept is uitgesloten
+      van de sitemap en wordt niet naar de productiebuild geschreven.
+    </div>
+  )}
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">
+        {projectCategories[d.category].label}
+        {d.location && ` · ${d.location}`}
+      </p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      {d.completionDate && (
+        <p>
+          Opgeleverd:{' '}
+          {d.completionDate.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}
+        </p>
+      )}
+      {d.publishedDate && (
+        <p class="project-source-date">
+          Gedeeld op{' '}
+          {d.publishedDate.toLocaleDateString('nl-NL', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        </p>
+      )}
+    </section>
+    <Image
+      src={d.cover}
+      alt={d.coverAlt}
+      widths={[400, 800, 1200]}
+      sizes="100vw"
+      loading="eager"
+      style="max-height:650px;width:100%;object-fit:contain;background:var(--pale)"
+    />
+    <article class="prose section">
+      <slot />
+      {d.sourceUrl && (
+        <p class="project-source">
+          Gebaseerd op het{' '}
+          <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer">
+            oorspronkelijke Facebookbericht van Elshof
+          </a>
+          . De datum hierboven is de publicatiedatum van het bericht.
+        </p>
+      )}
+      <p>
+        <a href={withBase(`/diensten/${projectCategories[d.category].service}/`)}>
+          Meer over{' '}
+          {projectCategories[d.category].service === 'service-onderhoud'
+            ? 'service en onderhoud'
+            : projectCategories[d.category].label.toLowerCase()}
+        </a>
+      </p>
+    </article>
+    {d.gallery.length > 0 && (
+      <section aria-label="Projectfoto’s" style="padding-bottom:50px">
+        <h2>De installatie in beeld</h2>
+        <ProjectGallery items={d.gallery} />
+      </section>
+    )}
+    {related.length > 0 && (
+      <section class="section">
+        <h2>Gerelateerd werk</h2>
+        <ProjectGrid projects={related} />
+      </section>
+    )}
+  </div>
+  <ContactCTA />
+</BaseLayout>

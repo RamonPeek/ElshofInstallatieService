@@ -1,0 +1,24 @@
+---
+import { withBase } from '../utils/urls';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Pagina niet gevonden"
+  description="Deze pagina bestaat niet. Ga naar de homepage of neem contact op met Elshof Installatie Service."
+  noindex
+>
+  <section class="container not-found">
+    <p class="eyebrow">PAGINA NIET GEVONDEN</p>
+    <h1>Even de weg kwijt?</h1>
+    <p>De pagina die u zoekt bestaat niet of is verplaatst.</p>
+    <div class="hero-actions" style="justify-content:center">
+      <a class="button" href={withBase('/')}>
+        Naar de homepage
+      </a>
+      <a class="button secondary" href={withBase('/contact/')}>
+        Neem contact op
+      </a>
+    </div>
+  </section>
+</BaseLayout>

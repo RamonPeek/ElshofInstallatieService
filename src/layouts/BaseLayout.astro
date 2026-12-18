@@ -1,0 +1,231 @@
+---
+import { withBase } from '../utils/urls';
+import '../styles/global.css';
+import { site, navigation } from '../config/site';
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumbs?: { name: string; url: string }[];
+  schema?: Record<string, unknown>;
+}
+const { title, description, noindex = false, breadcrumbs = [], schema } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const business = {
+  '@type': 'HVACBusiness',
+  '@id': site.url + '/#business',
+  name: site.name,
+  url: site.url,
+  telephone: site.tel,
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.street,
+    postalCode: site.postal,
+    addressLocality: site.city,
+    addressCountry: 'NL',
+  },
+  openingHours: ['Mo-Fr 08:00-17:00'],
+};
+const graph = [
+  business,
+  { '@type': 'WebSite', url: site.url, name: site.name },
+  ...(breadcrumbs.length
+    ? [
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [{ name: 'Home', url: '/' }, ...breadcrumbs].map((b, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: b.name,
+            item: new URL(withBase(b.url), site.url).href,
+          })),
+        },
+      ]
+    : []),
+  ...(schema ? [schema] : []),
+];
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Elshof Installatie Service</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {(noindex || import.meta.env.PUBLIC_SITE_INDEXABLE === 'false') && (
+      <meta name="robots" content="noindex,follow" />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={site.url + '/social.jpg'} />
+    <meta
+      property="og:image:alt"
+      content="Verwarmingsinstallatie op de website van Elshof Installatie Service"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#122b40" />
+    <link rel="icon" href={withBase('/favicon.png')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll(
+        '<',
+        '\\u003c',
+      )}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#inhoud">
+      Ga naar inhoud
+    </a>
+    <div class="topline">
+      <div class="container">
+        <span>Verwarming & koeling · Valkenswaard</span>
+        <span>Ma – vr: 08:00 – 17:00 uur</span>
+      </div>
+    </div>
+    <header>
+      <div class="container header-inner">
+        <a href={withBase('/')} aria-label="Elshof Installatie Service — home">
+          <img
+            class="logo"
+            src={withBase('/logo.png')}
+            alt="Elshof Installatie Service"
+            width="312"
+            height="152"
+          />
+        </a>
+        <nav class="desktop-nav" aria-label="Hoofdnavigatie">
+          <details class="dropdown">
+            <summary>
+              Diensten <span aria-hidden="true">⌄</span>
+            </summary>
+            <div>
+              <a href={withBase('/diensten/')}>Alle diensten</a>
+              <a href={withBase('/diensten/warmtepompen/')}>Warmtepompen</a>
+              <a href={withBase('/diensten/airconditioning/')}>Airconditioning</a>
+              <a href={withBase('/diensten/service-onderhoud/')}>Service en onderhoud</a>
+            </div>
+          </details>
+          {navigation.slice(1).map(([label, url]) => (
+            <a
+              href={withBase(url)}
+              aria-current={Astro.url.pathname === withBase(url) ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <a class="header-phone" href={withBase(`tel:${site.tel}`)}>
+          <span aria-hidden="true">☎</span> {site.phone}
+        </a>
+        <a class="button header-quote" href={withBase('/contact/')}>
+          Offerte aanvragen
+        </a>
+        <details class="mobile-nav">
+          <summary aria-label="Menu">
+            Menu <span aria-hidden="true">☰</span>
+          </summary>
+          <nav aria-label="Mobiele navigatie">
+            {navigation.map(([label, url]) => (
+              <a href={withBase(url)}>{label}</a>
+            ))}
+            <a href={withBase('/diensten/warmtepompen/')}>Warmtepompen</a>
+            <a href={withBase('/diensten/airconditioning/')}>Airconditioning</a>
+            <a href={withBase('/diensten/service-onderhoud/')}>Service en onderhoud</a>
+            <a href={withBase('/contact/')}>Offerte aanvragen</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="inhoud">
+      {breadcrumbs.length > 0 && (
+        <nav class="breadcrumbs container" aria-label="Kruimelpad">
+          <a href={withBase('/')}>Home</a>
+          {breadcrumbs.map((b, i) => (
+            <>
+              <span aria-hidden="true">/</span>
+              {i === breadcrumbs.length - 1 ? (
+                <span aria-current="page">{b.name}</span>
+              ) : (
+                <a href={withBase(b.url)}>{b.name}</a>
+              )}
+            </>
+          ))}
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer>
+      <div class="container footer-grid">
+        <div>
+          <a href={withBase('/')}>
+            <img
+              class="logo"
+              src={withBase('/logo.png')}
+              alt="Elshof Installatie Service"
+              width="312"
+              height="152"
+            />
+          </a>
+          <p>
+            Een aangenaam binnenklimaat.
+            <br />
+            Verwarming en koeling vanuit Valkenswaard.
+          </p>
+        </div>
+        <div>
+          <h2>Ontdek Elshof</h2>
+          {navigation.map(([label, url]) => (
+            <a href={withBase(url)}>{label}</a>
+          ))}
+        </div>
+        <div>
+          <h2>Onze diensten</h2>
+          <a href={withBase('/diensten/warmtepompen/')}>Warmtepompen</a>
+          <a href={withBase('/diensten/airconditioning/')}>Airconditioning</a>
+          <a href={withBase('/diensten/service-onderhoud/')}>Service en onderhoud</a>
+        </div>
+        <div>
+          <h2>Neem contact op</h2>
+          <a href={withBase(`tel:${site.tel}`)}>{site.phone}</a>
+          <a class="email" href={withBase(`mailto:${site.email}`)}>
+            {site.email}
+          </a>
+          <p>
+            {site.street}, {site.postal} {site.city}
+            <br />
+            Geen bezoekadres
+          </p>
+          <p>{site.hours}</p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>
+          © {new Date().getFullYear()} {site.name}
+        </span>
+        <a href={withBase('/privacyverklaring/')}>Privacyverklaring</a>
+      </div>
+    </footer>
+    <script>
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape')
+          document.querySelectorAll<HTMLDetailsElement>('header details[open]').forEach((d) => {
+            d.open = false;
+            d.querySelector('summary')?.focus();
+          });
+      });
+      document.addEventListener('click', (e) => {
+        document.querySelectorAll<HTMLDetailsElement>('header details[open]').forEach((d) => {
+          if (!d.contains(e.target as Node)) d.open = false;
+        });
+      });
+    </script>
+  </body>
+</html>

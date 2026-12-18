@@ -1,0 +1,62 @@
+---
+import { withBase } from '../utils/urls';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { site } from '../config/site';
+---
+
+<BaseLayout
+  title="Contact en offerte aanvragen in Valkenswaard"
+  description="Vraag advies of een offerte aan voor uw warmtepomp, airconditioning of onderhoud. Bel Elshof Installatie Service op 06 8243 2111."
+  breadcrumbs={[{ name: 'Contact', url: '/contact/' }]}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">WE HOREN GRAAG VAN U</p>
+      <h1>
+        Een vraag of een plan?
+        <br />
+        Laten we kennismaken.
+      </h1>
+      <p class="lead">
+        Wilt u weten wat er mogelijk is voor uw woning? Neem contact op voor advies, een offerte of
+        een onderhoudsvraag.
+      </p>
+    </section>
+    <div class="contact-layout">
+      <div class="contact-details">
+        <div>
+          <h2>Bel ons direct</h2>
+          <a class="big-phone" href={withBase(`tel:${site.tel}`)}>
+            {site.phone}
+          </a>
+          <p>{site.hours}</p>
+        </div>
+        <div>
+          <h2>Stuur een e-mail</h2>
+          <a class="email" href={withBase(`mailto:${site.email}`)}>
+            {site.email}
+          </a>
+        </div>
+        <div>
+          <h2>Gevestigd in Valkenswaard</h2>
+          <p>
+            {site.street}
+            <br />
+            {site.postal} {site.city}
+          </p>
+          <p>
+            <strong>Dit is geen bezoekadres.</strong>
+            <br />
+            Neem eerst telefonisch of per e-mail contact op.
+          </p>
+        </div>
+        <p>
+          Vermeld bij een onderhoudsvraag het merk, type en een eventuele foutcode van uw
+          installatie.
+        </p>
+      </div>
+      <ContactForm />
+    </div>
+  </div>
+</BaseLayout>

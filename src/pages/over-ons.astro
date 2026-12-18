@@ -1,0 +1,54 @@
+---
+import { withBase } from '../utils/urls';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import photo from '../assets/images/installation.jpg';
+---
+
+<BaseLayout
+  title="Over Elshof: installatietechniek vanuit Valkenswaard"
+  description="Maak kennis met Elshof Installatie Service uit Valkenswaard. Verwarming, warmtepompen, airconditioning en onderhoud met persoonlijk contact."
+  breadcrumbs={[{ name: 'Over ons', url: '/over-ons/' }]}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">AANGENAAM, ELSHOF</p>
+      <h1>
+        De techniek achter
+        <br />
+        een aangenaam thuis.
+      </h1>
+      <p class="lead">
+        Elshof Installatie Service uit Valkenswaard houdt zich bezig met verwarming en koeling. Van
+        warmtepompen en airconditioning tot service en onderhoud.
+      </p>
+    </section>
+    <section class="split" style="padding-bottom:80px">
+      <Image
+        src={photo}
+        alt="Monteur van Elshof Installatie Service aan het werk"
+        widths={[400, 700, 1000]}
+        sizes="(max-width:650px) 100vw, 50vw"
+      />
+      <div class="prose">
+        <h2>Persoonlijk contact over uw installatie</h2>
+        <p>
+          Een prettig binnenklimaat vraagt om techniek die aansluit op de woning en het gebruik.
+          Daarom begint een aanvraag bij uw wensen en de situatie die u beschrijft.
+        </p>
+        <h2>Verwarmen, koelen en onderhouden</h2>
+        <p>
+          Elshof richt zich op comfortoplossingen met aandacht voor verduurzaming. We verzorgen
+          onder meer warmtepompen en airconditioning, waaronder Mitsubishi. Ook voor service en
+          onderhoud kunt u bij ons terecht.
+        </p>
+        <p>
+          Wilt u weten wat er mogelijk is in uw woning?{' '}
+          <a href={withBase('/contact/')}>Neem contact op</a> om uw plannen te bespreken.
+        </p>
+      </div>
+    </section>
+  </div>
+  <ContactCTA />
+</BaseLayout>

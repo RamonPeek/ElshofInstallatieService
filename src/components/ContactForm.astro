@@ -1,0 +1,145 @@
+---
+import { withBase } from '../utils/urls';
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+const enabled = endpoint.startsWith('https://');
+---
+
+<form id="contact-form" data-endpoint={enabled ? endpoint : ''} aria-describedby="form-info">
+  <h2>Vertel ons over uw plannen</h2>
+  <p id="form-info">
+    {enabled
+      ? 'Vul uw gegevens en uw vraag in. Velden met * zijn verplicht.'
+      : 'U kunt uw aanvraag hieronder voorbereiden en daarna per e-mail versturen. Het online verzendformulier is nog niet aangesloten.'}
+  </p>
+  <div class="fields">
+    <div>
+      <label for="name">Naam *</label>
+      <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" />
+    </div>
+    <div>
+      <label for="email">E-mailadres *</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+    </div>
+    <div>
+      <label for="phone">
+        Telefoonnummer <small>(optioneel)</small>
+      </label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+    </div>
+    <div>
+      <label for="city">
+        Plaatsnaam <small>(optioneel)</small>
+      </label>
+      <input id="city" name="city" autocomplete="address-level2" maxlength="100" />
+    </div>
+    <div class="field-wide">
+      <label for="service">Waar gaat uw vraag over? *</label>
+      <select id="service" name="service" required>
+        <option value="">Kies een dienst</option>
+        <option value="warmtepompen">Warmtepompen</option>
+        <option value="airconditioning">Airconditioning</option>
+        <option value="service-onderhoud">Service en onderhoud</option>
+        <option value="anders">Een andere vraag</option>
+      </select>
+    </div>
+    <div class="field-wide">
+      <label for="message">Uw bericht *</label>
+      <textarea
+        id="message"
+        name="message"
+        required
+        minlength="10"
+        maxlength="5000"
+        rows="5"
+        placeholder="Wat wilt u laten installeren of onderhouden?"
+      ></textarea>
+    </div>
+  </div>
+  <div class="honeypot" aria-hidden="true">
+    <label for="website">Laat dit veld leeg</label>
+    <input id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <p class="form-note">
+    Uw gegevens worden alleen gebruikt om uw vraag te behandelen. Lees de{' '}
+    <a href={withBase('/privacyverklaring/')}>privacyverklaring</a>. Verstuur geen gevoelige
+    persoonsgegevens.
+  </p>
+  <div class="form-status" role="status" tabindex="-1" id="form-status"></div>
+  <button class="button" type="submit">
+    {enabled ? 'Verstuur uw aanvraag' : 'Maak e-mail klaar'}
+  </button>
+  <noscript>
+    <p class="form-note">
+      Voor deze functie is JavaScript nodig. Stuur uw vraag naar{' '}
+      <a href="mailto:info@elshofinstallatieservice.nl">info@elshofinstallatieservice.nl</a> of bel
+      06 8243 2111.
+    </p>
+  </noscript>
+</form>
+<script>
+  import { allowedServices, validateContact } from '../utils/contact';
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  if (form) {
+    const service = form.elements.namedItem('service') as HTMLSelectElement;
+    const query = new URLSearchParams(location.search).get('dienst');
+    if (query && allowedServices.includes(query as (typeof allowedServices)[number]))
+      service.value = query;
+    const status = document.querySelector<HTMLElement>('#form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.classList.remove('error');
+      form.querySelectorAll('[aria-invalid]').forEach((el) => {
+        el.removeAttribute('aria-invalid');
+        el.removeAttribute('aria-describedby');
+      });
+      const result = validateContact(Object.fromEntries(new FormData(form)));
+      if (!result.ok) {
+        status.textContent = Object.values(result.errors).join(' ');
+        status.classList.add('error');
+        Object.keys(result.errors).forEach((key) => {
+          const el = form.elements.namedItem(key) as HTMLElement;
+          el?.setAttribute('aria-invalid', 'true');
+          el?.setAttribute('aria-describedby', 'form-status');
+        });
+        (form.querySelector('[aria-invalid]') as HTMLElement)?.focus();
+        return;
+      }
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const d = result.data;
+        const body = `Naam: ${d.name}\nE-mail: ${d.email}\nTelefoon: ${d.phone}\nPlaats: ${d.city}\nDienst: ${d.service}\n\n${d.message}`;
+        location.href = `mailto:info@elshofinstallatieservice.nl?subject=${encodeURIComponent('Aanvraag: ' + d.service)}&body=${encodeURIComponent(body)}`;
+        status.textContent =
+          'Uw e-mailprogramma wordt geopend. De aanvraag is nog niet verzonden: controleer en verstuur de e-mail zelf. Opent er niets? Mail ons rechtstreeks of bel 06 8243 2111.';
+        status.focus();
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Bezig met verzenden…';
+      status.textContent = 'Uw aanvraag wordt verwerkt.';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(result.data),
+          signal: AbortSignal.timeout(15000),
+          credentials: 'omit',
+        });
+        const body = await response.json();
+        if (!response.ok || body.ok !== true) throw new Error();
+        status.textContent =
+          'Uw aanvraag is door het formulier ontvangen. Bedankt voor uw bericht.';
+        form.reset();
+      } catch {
+        status.textContent =
+          'Verzenden is niet gelukt. Uw invoer is bewaard. Probeer het later opnieuw of mail info@elshofinstallatieservice.nl.';
+        status.classList.add('error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Verstuur uw aanvraag';
+        status.focus();
+      }
+    });
+  }
+</script>

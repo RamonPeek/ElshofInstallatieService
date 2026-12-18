@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const configured = Boolean(import.meta.env.PUBLIC_CONTACT_ENDPOINT?.startsWith('https://'));
+---
+
+<BaseLayout
+  title="Privacyverklaring"
+  description="Lees hoe deze website omgaat met contactgegevens, e-mailaanvragen en technische gegevens."
+  breadcrumbs={[{ name: 'Privacyverklaring', url: '/privacyverklaring/' }]}
+  noindex={configured}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">UW GEGEVENS</p>
+      <h1>Privacyverklaring</h1>
+      <p class="lead">
+        Elshof Installatie Service, Den Haas 7, 5555 AD Valkenswaard. Vragen over uw gegevens? Mail
+        naar{' '}
+        <a class="email" href="mailto:info@elshofinstallatieservice.nl">
+          info@elshofinstallatieservice.nl
+        </a>
+        .
+      </p>
+    </section>
+    <article class="prose" style="padding-bottom:80px">
+      <h2>Gegevens bij contact</h2>
+      <p>
+        Wanneer u belt of een e-mail stuurt, ontvangt Elshof de gegevens die u zelf verstrekt. Denk
+        aan uw naam, e-mailadres, telefoonnummer en de inhoud van uw vraag. Deze gegevens zijn nodig
+        om uw vraag te beantwoorden of een aanvraag te behandelen.
+      </p>
+      <h2>Het formulier op deze website</h2>
+      {configured ? (
+        <p>
+          Online verzending is geconfigureerd. De gegevensverwerking, dienstverlener en
+          bewaartermijnen moeten vóór livegang inhoudelijk worden gecontroleerd. Neem voor vragen
+          rechtstreeks contact op.
+        </p>
+      ) : (
+        <p>
+          Het formulier bereidt een e-mail voor in uw eigen e-mailprogramma. De gegevens worden
+          daarvoor tijdelijk in uw browser verwerkt. Deze website verzendt de aanvraag niet zelf en
+          bewaart de invoer niet in lokale browseropslag. Pas wanneer u de e-mail verstuurt,
+          ontvangt Elshof uw bericht.
+        </p>
+      )}
+      <h2>Cookies en externe diensten</h2>
+      <p>
+        Deze website plaatst zelf geen cookies en gebruikt geen analytics, advertentietracking,
+        externe fonts of ingesloten sociale media. De hostingprovider kan technische
+        toegangsgegevens verwerken om de website te leveren en te beveiligen.
+      </p>
+      <h2>Inzage en verwijdering</h2>
+      <p>
+        Wilt u weten welke contactgegevens Elshof van u heeft, gegevens laten corrigeren of een
+        verzoek tot verwijdering doen? Stuur uw verzoek naar info@elshofinstallatieservice.nl.
+        Vermeld geen gevoelige gegevens in uw bericht.
+      </p>
+      <h2>Controle vóór livegang</h2>
+      <p>
+        Deze verklaring beschrijft de geïmplementeerde website. De verantwoordelijke moet vóór
+        publicatie de rechtsgronden, bewaartermijnen, e-mail- en hostingdienstverleners, eventuele
+        verwerkersafspraken en de procedure voor privacyverzoeken aanvullen en controleren.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

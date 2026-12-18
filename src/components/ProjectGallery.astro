@@ -1,0 +1,115 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  items: { image: ImageMetadata; alt: string; caption?: string }[];
+}
+const { items } = Astro.props;
+const photos = await Promise.all(
+  items.map(async (item) => ({
+    ...item,
+    large: (
+      await getImage({ src: item.image, width: Math.min(item.image.width, 1800), format: 'webp' })
+    ).src,
+  })),
+);
+---
+
+<div class="gallery">
+  {photos.map((p, i) => (
+    <figure>
+      <a
+        href={p.large}
+        data-gallery
+        data-index={i}
+        data-caption={p.caption ?? ''}
+        data-alt={p.alt}
+        aria-label={`Vergroot foto ${i + 1}: ${p.alt}`}
+      >
+        <Image
+          src={p.image}
+          alt={p.alt}
+          widths={[400, 800]}
+          sizes="(max-width:650px) 100vw, 50vw"
+        />
+      </a>
+      {p.caption && <figcaption>{p.caption}</figcaption>}
+    </figure>
+  ))}
+</div>
+<dialog class="lightbox" aria-label="Fotogalerij">
+  <div class="lightbox-bar">
+    <span data-counter aria-live="polite"></span>
+    <button data-close type="button" autofocus>
+      Sluiten ×
+    </button>
+  </div>
+  <img data-large alt="" />
+  <div class="lightbox-bottom">
+    <button data-prev aria-label="Vorige afbeelding">
+      Vorige
+    </button>
+    <p data-caption aria-live="polite"></p>
+    <button data-next aria-label="Volgende afbeelding">
+      Volgende
+    </button>
+  </div>
+</dialog>
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-gallery]'));
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  if (dialog && links.length) {
+    let current = 0;
+    let trigger: HTMLAnchorElement | undefined;
+    const image = dialog.querySelector<HTMLImageElement>('[data-large]')!;
+    const show = (n: number) => {
+      current = (n + links.length) % links.length;
+      const link = links[current];
+      image.src = link.href;
+      image.alt = link.dataset.alt ?? '';
+      dialog.querySelector('[data-counter]')!.textContent = `${current + 1} / ${links.length}`;
+      dialog.querySelector('[data-caption]')!.textContent = link.dataset.caption ?? '';
+    };
+    links.forEach((link, i) =>
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        trigger = link;
+        show(i);
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(current - 1);
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(current + 1);
+      }
+    });
+    dialog.addEventListener('close', () => {
+      image.removeAttribute('src');
+      trigger?.focus();
+    });
+    let x = 0;
+    dialog.addEventListener(
+      'touchstart',
+      (e) => {
+        x = e.changedTouches[0].clientX;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener(
+      'touchend',
+      (e) => {
+        const delta = e.changedTouches[0].clientX - x;
+        if (Math.abs(delta) > 60) show(current + (delta < 0 ? 1 : -1));
+      },
+      { passive: true },
+    );
+  }
+</script>

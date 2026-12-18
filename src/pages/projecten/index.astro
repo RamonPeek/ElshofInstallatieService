@@ -1,0 +1,70 @@
+---
+import { withBase } from '../../utils/urls';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import ContactCTA from '../../components/ContactCTA.astro';
+import photo from '../../assets/images/hero.jpg';
+import { publishedProjects } from '../../utils/projects';
+const projects = await publishedProjects();
+---
+
+<BaseLayout
+  title="Projecten en installatiewerk"
+  description="Een blik op het installatiewerk van Elshof Installatie Service. Bespreek uw wensen voor verwarming, koeling of onderhoud in Valkenswaard."
+  breadcrumbs={[{ name: 'Projecten', url: '/projecten/' }]}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">EEN BLIK OP ONS WERK</p>
+      <h1>
+        Aandacht voor techniek.
+        <br />
+        Tot in de afwerking.
+      </h1>
+      <p class="lead">
+        Een goed binnenklimaat begint bij een passende installatie. Van het toestel tot de
+        aansluitingen: ieder onderdeel telt.
+      </p>
+    </section>
+    {projects.length ? (
+      <section style="padding-bottom:80px">
+        <ProjectGrid projects={projects} filter />
+      </section>
+    ) : (
+      <section class="photo-section" style="padding-bottom:80px">
+        <div>
+          <h2>
+            Uw installatievraag
+            <br />
+            als vertrekpunt.
+          </h2>
+          <p>
+            Heeft u plannen voor een warmtepomp, airconditioning of werkzaamheden aan uw verwarming?
+            Vertel ons wat u wilt bereiken.
+          </p>
+          <p>
+            Meer uitgebreide projectverhalen volgen zodra de bijbehorende foto’s en gegevens
+            beschikbaar zijn.
+          </p>
+          <a class="button" href={withBase('/contact/')}>
+            Bespreek uw plannen
+          </a>
+        </div>
+        <div>
+          <Image
+            src={photo}
+            alt="Verwarmingsketel met leidingwerk, afkomstig van de bestaande Elshof-website"
+            widths={[400, 800, 1050]}
+            sizes="(max-width:650px) 100vw, 55vw"
+          />
+          <p class="caption">
+            Bestaand bedrijfsbeeld. Er zijn geen projectlocatie of technische projectgegevens bij
+            deze foto gepubliceerd.
+          </p>
+        </div>
+      </section>
+    )}
+  </div>
+  <ContactCTA />
+</BaseLayout>

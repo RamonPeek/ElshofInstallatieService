@@ -1,0 +1,107 @@
+---
+import { withBase } from '../../utils/urls';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FAQ from '../../components/FAQ.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import ContactCTA from '../../components/ContactCTA.astro';
+import { site } from '../../config/site';
+import { projectCategories } from '../../config/project-categories';
+import { publishedProjects } from '../../utils/projects';
+import { serviceImages } from '../../config/service-images';
+export async function getStaticPaths() {
+  return (await getCollection('services')).map((service) => ({
+    params: { slug: service.id },
+    props: { service },
+  }));
+}
+const { service } = Astro.props;
+const photo = serviceImages[service.id as keyof typeof serviceImages];
+const { Content } = await render(service);
+const projects = (await publishedProjects())
+  .filter(
+    (p) =>
+      projectCategories[p.data.category].service === service.id ||
+      p.data.relatedServices.includes(
+        service.id as 'warmtepompen' | 'airconditioning' | 'service-onderhoud',
+      ),
+  )
+  .slice(0, 6);
+---
+
+<BaseLayout
+  title={`${service.data.title} in Valkenswaard`}
+  description={service.data.description}
+  breadcrumbs={[
+    { name: 'Diensten', url: '/diensten/' },
+    { name: service.data.title, url: `/diensten/${service.id}/` },
+  ]}
+  schema={{
+    '@type': 'Service',
+    name: service.data.title,
+    description: service.data.description,
+    provider: { '@id': site.url + '/#business' },
+  }}
+>
+  <div class="container">
+    <section class="page-intro">
+      <p class="eyebrow">ELSHOF INSTALLATIE SERVICE</p>
+      <h1>
+        {service.data.title}
+        <br />
+        voor uw woning.
+      </h1>
+      <p class="lead">{service.data.intro}</p>
+    </section>
+    <div class="service-body">
+      <article class="prose">
+        <Content />
+      </article>
+      <aside>
+        <Image
+          src={photo.image}
+          alt={photo.alt}
+          widths={[350, 700]}
+          sizes="(max-width:650px) 100vw, 30vw"
+        />
+        {photo.illustrative && (
+          <p class="form-note">Illustratief beeld uit de bestaande beeldbibliotheek.</p>
+        )}
+        <h2>Uw situatie bespreken?</h2>
+        <p>Vertel ons over uw woning en uw wensen. We denken graag met u mee.</p>
+        <a class="button" href={withBase(`/contact/?dienst=${service.id}`)}>
+          Vraag advies aan
+        </a>
+        <p class="form-note">
+          Of bel <a href="tel:+31682432111">06 8243 2111</a>
+        </p>
+      </aside>
+    </div>
+  </div>
+  {projects.length > 0 && (
+    <section class="section pale">
+      <div class="container">
+        <p class="eyebrow">GERELATEERD WERK</p>
+        <h2>{service.data.title} in de praktijk</h2>
+        <ProjectGrid projects={projects} />
+        <p style="margin-top:30px">
+          <a class="text-link" href={withBase('/projecten/')}>
+            Bekijk alle projecten
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
+  <section class="section pale">
+    <div class="container faq-layout">
+      <h2>
+        Uw vragen over
+        <br />
+        {service.data.title.toLowerCase()}.
+      </h2>
+      <FAQ items={service.data.faq} />
+    </div>
+  </section>
+  <ContactCTA />
+</BaseLayout>
